@@ -65,10 +65,12 @@ export async function scrapeReview(): Promise<Review[]> {
     return results;
 }
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export async function scrapeBeers(beer_urls: string[]): Promise<Beer[]> {
     const results: Beer[] = [];
 
-    for (const url of beer_urls) {
+    for (const [index, url] of beer_urls.entries()) {
         const $ = await cheerio.fromURL(url);
         const content = $('.content');
 
@@ -90,6 +92,10 @@ export async function scrapeBeers(beer_urls: string[]): Promise<Beer[]> {
             rating,
             nr_of_reviews,
         });
+
+        if (index < beer_urls.length - 1) {
+            await wait(1500);
+        }
     }
 
     return results;

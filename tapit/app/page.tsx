@@ -92,15 +92,18 @@ export default function Home() {
   const beerPauseRef = useRef(false);
   const reviewPauseRef = useRef(false);
 
-  const categoryOrder = ["Lagers", "Stouts", "Ciders", "N/A", "Other"];
+  const categoryOrder = ["Lagers", "Stouts", "Wheat", "IPA", "Sour", "Ciders", "N/A", "Other"];
 
   function getBeerCategory(style: string) {
     const s = style.toLowerCase();
 
+    if (s.includes("non-alcoholic") || s.includes("alcohol free") || s.includes("0.0%") || s.includes("0%")) return "N/A";
+    if (s.includes("sour")) return "Sour";
     if (s.includes("lager") || s.includes("pils") || s.includes("ale")) return "Lagers";
     if (s.includes("stout") || s.includes("porter") || s.includes("dark")) return "Stouts";
+    if (s.includes("wheat")) return "Wheat";
+    if (s.includes("ipa")) return "ipa";
     if (s.includes("cider")) return "Ciders";
-    if (s.includes("non-alcoholic") || s.includes("alcohol free") || s.includes("0.0")) return "N/A";
 
     return "Other";
   }
@@ -113,17 +116,19 @@ export default function Home() {
     .filter((group) => group.items.length > 0);
 
   useEffect(() => {
-    async function f() {
+    async function getBeers() {
       scrapeBeers(beer_urls).then((res) => {
         setBeers(res);
       })
+    }
+    async function getReviews() {
       scrapeReview().then((res) => {
         setReviews(res);
       })
     }
 
-    f();
-    const interval = setInterval(f, 30000);
+    getBeers();
+    const interval = setInterval(getReviews, 10000);
     return () => clearInterval(interval);
   }, []);
 
@@ -241,8 +246,12 @@ export default function Home() {
           >
             {groupedBeers.map((category) => (
               <div key={category.category} className="col-span-full">
-                <div className="m-2 w-full text-center text-sm font-bold uppercase tracking-[0.15em] text-slate-500">
-                  {category.category}
+                <div className="my-3 flex items-center gap-4 pb-4">
+                  <div className="h-px flex-1 bg-slate-300" />
+                  <div className="text-sm font-bold uppercase tracking-[0.2em] text-slate-500">
+                    {category.category}
+                  </div>
+                  <div className="h-px flex-1 bg-slate-300" />
                 </div>
 
                 <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3">
@@ -294,7 +303,7 @@ export default function Home() {
                 </div>
               ))
             ) : (
-              <div className="flex min-h-35 w-full items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-center text-base font-medium text-slate-600">
+              <div className="flex min-h-45 w-full items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-center text-base font-medium text-slate-600">
                 Review our beers at untappd.com!
               </div>
             )}
