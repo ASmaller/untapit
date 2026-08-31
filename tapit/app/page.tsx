@@ -82,7 +82,6 @@ const beer_urls = [
 ]
 
 const reviewDateThreshold = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000 * 1000);
-
 export default function Home() {
   const [beers, setBeers] = useState<BeerItem[]>([]);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
@@ -92,6 +91,26 @@ export default function Home() {
   const reviewScrollDirectionRef = useRef<1 | -1>(1);
   const beerPauseRef = useRef(false);
   const reviewPauseRef = useRef(false);
+
+  const categoryOrder = ["Lagers", "Stouts", "Ciders", "N/A", "Other"];
+
+  function getBeerCategory(style: string) {
+    const s = style.toLowerCase();
+
+    if (s.includes("lager") || s.includes("pils") || s.includes("ale")) return "Lagers";
+    if (s.includes("stout") || s.includes("porter") || s.includes("dark")) return "Stouts";
+    if (s.includes("cider")) return "Ciders";
+    if (s.includes("non-alcoholic") || s.includes("alcohol free") || s.includes("0.0")) return "N/A";
+
+    return "Other";
+  }
+
+  const groupedBeers = categoryOrder
+    .map((category) => ({
+      category,
+      items: beers.filter((beer) => getBeerCategory(beer.style) === category),
+    }))
+    .filter((group) => group.items.length > 0);
 
   useEffect(() => {
     async function f() {
@@ -220,16 +239,26 @@ export default function Home() {
             ref={beerListRef}
             className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto pr-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3"
           >
-            {beers.map((element: BeerItem, index) => (
-              <Beer
-                key={index}
-                name={element.name}
-                image_url={element.image_url ?? ''}
-                brewery={element.brewery_name}
-                type={element.style}
-                abv={element.abv}
-                rating={element.rating}
-              />
+            {groupedBeers.map((category) => (
+              <div key={category.category} className="col-span-full">
+                <div className="m-2 w-full text-center text-sm font-bold uppercase tracking-[0.15em] text-slate-500">
+                  {category.category}
+                </div>
+
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3">
+                  {category.items.map((element: BeerItem, index) => (
+                    <Beer
+                      key={`${category.category}-${index}`}
+                      name={element.name}
+                      image_url={element.image_url ?? ''}
+                      brewery={element.brewery_name}
+                      type={element.style}
+                      abv={element.abv}
+                      rating={element.rating}
+                    />
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </section>
