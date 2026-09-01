@@ -81,7 +81,7 @@ const beer_urls = [
   'https://untappd.com/b/ish-mojito/6611283'
 ]
 
-const reviewDateThreshold = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000 * 1000);
+const reviewDateThreshold = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
 export default function Home() {
   const [beers, setBeers] = useState<BeerItem[]>([]);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
@@ -92,18 +92,19 @@ export default function Home() {
   const beerPauseRef = useRef(false);
   const reviewPauseRef = useRef(false);
 
-  const categoryOrder = ["Lagers", "Stouts", "Wheat", "IPA", "Sour", "Ciders", "N/A", "Other"];
+  const categoryOrder = ["Lagers", "Stouts", "Wheat", "IPA", "Sour", "Ciders", "N/A", "RTD"];
 
   function getBeerCategory(style: string) {
     const s = style.toLowerCase();
 
     if (s.includes("non-alcoholic") || s.includes("alcohol free") || s.includes("0.0%") || s.includes("0%")) return "N/A";
-    if (s.includes("sour")) return "Sour";
-    if (s.includes("lager") || s.includes("pils") || s.includes("ale")) return "Lagers";
+    if (s.includes("sour") || s.includes("lambic")) return "Sour";
+    if (s.includes("lager") || s.includes("pils") || s.includes("ale") || s.includes("schwarzbier") || s.includes("gluten")) return "Lagers";
     if (s.includes("stout") || s.includes("porter") || s.includes("dark")) return "Stouts";
     if (s.includes("wheat")) return "Wheat";
     if (s.includes("ipa")) return "ipa";
     if (s.includes("cider")) return "Ciders";
+    if (s.includes("flavored malt beverage") || s.includes("rtd")) return "RTD";
 
     return "Other";
   }
