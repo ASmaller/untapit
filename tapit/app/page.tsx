@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { scrapeReview, scrapeBeers } from "../services/scraperService";
 import { Beer } from "@/components/beer";
 import { Review } from "@/components/review";
+import beerData from "@/data/prit.json";
 
 type BeerItem = {
   name: string,
@@ -27,52 +28,8 @@ type ReviewItem = {
   photo?: string
 }
 
-const beer_urls = [
-  // Standard Alc
-  'https://untappd.com/b/spendrups-bryggeri-norrlands-guld-ljus/52906',
-  'https://untappd.com/b/asahi-breweries-asahi-super-dry/8020',
-
-  // Alc
-  'https://untappd.com/b/ayinger-privatbrauerei-ayinger-kellerbier/129055',
-  'https://untappd.com/b/halmstad-brygghus-hallands-golden-lager/3159308',
-
-  'https://untappd.com/b/lock-hop-and-barrel-smoked-stout/5821798',
-  'https://untappd.com/b/brygglabbet-har-kommer-efterratten-rocky-road/6750074',
-
-  'https://untappd.com/b/brasserie-du-bocq-gauloise-ambree/11083',
-  'https://untappd.com/b/nya-victoria-travattna-kveik/6409456',
-  'https://untappd.com/b/wet-whistle-brewery-why-not/6666689',
-
-  'https://untappd.com/b/dala-bryggeri-hallonvete/6772012',
-  'https://untappd.com/b/brouwerij-hoegaarden-hoegaarden-wit-blanche/6422',
-
-  'https://untappd.com/b/wapno-gardsbryggeri-emilia/6602110',
-  'https://untappd.com/b/freigeist-bierkultur-urgose/4076739',
-  'https://untappd.com/b/emmaboda-bryggeri-ett-paron-till-farsa/6705063',
-
-
-  'https://untappd.com/b/spendrups-bryggeri-briska-hallon/5693417',
-  'https://untappd.com/b/barlingbo-bryggeri-paroncider-med-ingefara/6596595',
-  'https://untappd.com/b/abro-bryggeri-lustgardens-hallon-and-mynta/6855281',
-  'https://untappd.com/b/kiviks-musteri-appelcider-med-smak-av-fladerblom/1482925',
-  'https://untappd.com/b/bulmers-cider-strongbow-cider/4507',
-
-  'https://untappd.com/b/torsbo-5-2-lemoncooler/6498808',
-  'https://untappd.com/b/barlingbo-bryggeri-bubbla-krusbar/6689145',
-  'https://untappd.com/b/stay-true-brewing-en-varmlandsk-javla-alkolask/6334244',
-  'https://untappd.com/b/business-monkey-vanilla-affair/6661805',
-
-
-  // Standard Alc-free
-
-  // Alc-free
-  'https://untappd.com/b/guinness-guinness-draught-0-0/4018564',
-  'https://untappd.com/b/gotlands-bryggeri-easyrider-bulldog/1729309',
-  'https://untappd.com/b/galipette-cidre-galipette-cidre-non-alc-0/2812537',
-  'https://untappd.com/b/pivovary-staropramen-staropramen-non-alcoholic-nealko/83602',
-  'https://untappd.com/b/erdinger-weissbrau-erdinger-alkoholfrei/32887',
-  'https://untappd.com/b/ish-mojito/6611283'
-]
+const beerURLs = beerData.beers;
+const categories = beerData.categories;
 
 const reviewDateThreshold = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
 export default function Home() {
@@ -85,19 +42,18 @@ export default function Home() {
   const beerPauseRef = useRef(false);
   const reviewPauseRef = useRef(false);
 
-  const categoryOrder = ["Lagers", "Stouts", "Wheat", "IPA", "Sour", "Ciders", "N/A", "RTD"];
+  const categoryOrder: string[] = beerData.categoryOrder;
 
   function getBeerCategory(style: string) {
-    const s = style.toLowerCase();
+    const normalizedStyle = style.toLowerCase();
 
-    if (s.includes("non-alcoholic") || s.includes("alcohol free") || s.includes("0.0%") || s.includes("0%")) return "N/A";
-    if (s.includes("sour") || s.includes("lambic")) return "Sour";
-    if (s.includes("lager") || s.includes("pils") || s.includes("ale") || s.includes("schwarzbier") || s.includes("gluten")) return "Lagers";
-    if (s.includes("stout") || s.includes("porter") || s.includes("dark")) return "Stouts";
-    if (s.includes("wheat")) return "Wheat";
-    if (s.includes("ipa")) return "ipa";
-    if (s.includes("cider")) return "Ciders";
-    if (s.includes("flavored malt beverage") || s.includes("rtd")) return "RTD";
+    for (const category of categories) {
+      for (const keyword of category.keywords) {
+        if (normalizedStyle.includes(keyword.toLowerCase())) {
+          return category.name;
+        }
+      }
+    }
 
     return "Other";
   }
@@ -111,7 +67,7 @@ export default function Home() {
 
   useEffect(() => {
     async function getBeers() {
-      scrapeBeers(beer_urls).then((res) => {
+      scrapeBeers(beerURLs).then((res) => {
         setBeers(res);
       })
     }
