@@ -31,43 +31,36 @@ const beer_urls = [
   // Standard Alc
   'https://untappd.com/b/spendrups-bryggeri-norrlands-guld-ljus/52906',
   'https://untappd.com/b/asahi-breweries-asahi-super-dry/8020',
-  'https://untappd.com/b/birra-peroni-nastro-azzurro-gluten-free/1705835',
-  'https://untappd.com/b/spendrups-bryggeri-mariestads-export/8122',
-
 
   // Alc
-  'https://untappd.com/b/angol-bars-kellerbier/6831652',
-  'https://untappd.com/b/fenix-brewery-wincent-s-roda-lager/6624024',
-  'https://untappd.com/b/klosterbrauerei-weltenburg-weltenburger-kloster-barock-dunkel/18497',
-  'https://untappd.com/b/kostritzer-schwarzbierbrauerei-schwarzbier/25784',
+  'https://untappd.com/b/ayinger-privatbrauerei-ayinger-kellerbier/129055',
+  'https://untappd.com/b/halmstad-brygghus-hallands-golden-lager/3159308',
 
-  'https://untappd.com/b/bryggkonst-kampfiskens-svarta/6576261',
-  'https://untappd.com/b/oceanbryggeriet-edward-bloms-salongsporter/6671314',
-  'https://untappd.com/b/samuel-smith-s-old-brewery-taddy-porter/2241',
-  'https://untappd.com/b/lammets-vingard-lammet-ipa/6757241',
-  'https://untappd.com/b/hops-n-leon-of-skaraborg-esplanad-sommarale/3302309',
-  'https://untappd.com/b/bokebergs-bryggeri-feist/6672918',
-  'https://untappd.com/b/emmaboda-bryggeri-sommarboda/2670924',
+  'https://untappd.com/b/lock-hop-and-barrel-smoked-stout/5821798',
+  'https://untappd.com/b/brygglabbet-har-kommer-efterratten-rocky-road/6750074',
 
-  'https://untappd.com/b/dala-bryggeri-weisse/2528313',
-  'https://untappd.com/b/brasseries-kronenbourg-1664-blanc/5999',
-  'https://untappd.com/b/erdinger-weissbrau-erdinger-dunkel/8697',
+  'https://untappd.com/b/brasserie-du-bocq-gauloise-ambree/11083',
+  'https://untappd.com/b/nya-victoria-travattna-kveik/6409456',
+  'https://untappd.com/b/wet-whistle-brewery-why-not/6666689',
 
-  'https://untappd.com/b/are-bryggcompagni-biere-de-rose/3497940',
-  'https://untappd.com/b/brouwerij-omer-vander-ghinste-cuvee-des-jacobins-rouge/6860',
-  'https://untappd.com/b/kasteel-brouwerij-vanhonsebrouck-st-louis-kriek-lambic/941039',
-  'https://untappd.com/b/odd-island-brewing-hallon-passion/3161338',
+  'https://untappd.com/b/dala-bryggeri-hallonvete/6772012',
+  'https://untappd.com/b/brouwerij-hoegaarden-hoegaarden-wit-blanche/6422',
+
+  'https://untappd.com/b/wapno-gardsbryggeri-emilia/6602110',
+  'https://untappd.com/b/freigeist-bierkultur-urgose/4076739',
+  'https://untappd.com/b/emmaboda-bryggeri-ett-paron-till-farsa/6705063',
+
 
   'https://untappd.com/b/spendrups-bryggeri-briska-hallon/5693417',
-  'https://untappd.com/b/spendrups-bryggeri-briska-jordgubb-and-rabarber/2535699',
-  'https://untappd.com/b/mora-bryggeri-sommar-cider-aktiebolag/5480542',
-  'https://untappd.com/b/dala-bryggeri-apple-and-citron/3779756',
-  'https://untappd.com/b/bulmers-cider-crushed-red-berries-and-lime/343674',
-  'https://untappd.com/b/oppigards-bryggeri-oppigards-svenska-applen/4816491',
+  'https://untappd.com/b/barlingbo-bryggeri-paroncider-med-ingefara/6596595',
+  'https://untappd.com/b/abro-bryggeri-lustgardens-hallon-and-mynta/6855281',
+  'https://untappd.com/b/kiviks-musteri-appelcider-med-smak-av-fladerblom/1482925',
+  'https://untappd.com/b/bulmers-cider-strongbow-cider/4507',
 
-  'https://untappd.com/b/smirnoff-ice-original/1448898',
-  'https://untappd.com/b/torsbo-5-2-meloncooler/6677496',
-  'https://untappd.com/b/bacardi-usa-inc-breezer-passionfruit-and-mango/5280645',
+  'https://untappd.com/b/torsbo-5-2-lemoncooler/6498808',
+  'https://untappd.com/b/barlingbo-bryggeri-bubbla-krusbar/6689145',
+  'https://untappd.com/b/stay-true-brewing-en-varmlandsk-javla-alkolask/6334244',
+  'https://untappd.com/b/business-monkey-vanilla-affair/6661805',
 
 
   // Standard Alc-free
