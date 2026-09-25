@@ -5,33 +5,12 @@ import { scrapeReview, scrapeBeers } from "../services/scraperService";
 import { Beer } from "@/components/beer";
 import { Review } from "@/components/review";
 import beerData from "@/data/prit.json";
-
-type BeerItem = {
-  name: string,
-  image_url: string | undefined,
-  brewery_name: string,
-  style: string,
-  abv: string,
-  rating: number,
-  nr_of_reviews: number
-}
-
-type ReviewItem = {
-  avatar_name: string,
-  avatar_url: string,
-  beer_name: string,
-  beer_brewery: string,
-  beer_url: string,
-  rating: number,
-  venue: string,
-  date: string,
-  photo?: string
-}
+import { BeerItem, ReviewItem } from "@/lib/types";
 
 const beerURLs = beerData.beers;
 const categories = beerData.categories;
 
-const reviewDateThreshold = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+const reviewDateThreshold = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000);
 export default function Home() {
   const [beers, setBeers] = useState<BeerItem[]>([]);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);

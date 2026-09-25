@@ -6,26 +6,20 @@ export default async function Page(props: {
 }) {
     const params = await props.params;
 
+
     const { group } = params;
 
     const file = await fs.readFile(process.cwd() + `/data/${group}.json`, 'utf8');
-    const data = await JSON.parse(file);
+    let data = await JSON.parse(file);
+
+    await fs.writeFile(process.cwd() + `/data/${group}.json`, JSON.stringify(data, null, 2));
 
     return (
         <div>
-            <h1>Group: {group}</h1>
-            <h4>Categories:</h4>
-            {data.categories.map((category: any, index: number) => (
-                <div key={index}>
-                    <h2>{category.name}</h2>
-                </div>
-            ))}
-            <h4>Beers:</h4>
-            {data.beers.map((beer: any, index: number) => (
-                <div key={index}>
-                    <h2>{beer}</h2>
-                </div>
-            ))}
+            <textarea className="h-800 w-full p-4">
+                {JSON.stringify(data, null, 2)}
+            </textarea>
         </div>
+
     )
 }
