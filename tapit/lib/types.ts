@@ -7,7 +7,7 @@ export const SessionPayload = z.object({
     /** User Gamma ID. */
     gamma_id: z.uuidv4(),
     /** Groups the user belongs to. */
-    groups: z.array(z.string()).optional(),
+    groups: z.array(z.string()),
     /** Nickname of the user. */
     nickname: z.string(),
     /** URL to the user's profile picture. */

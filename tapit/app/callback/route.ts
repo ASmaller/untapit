@@ -1,6 +1,7 @@
 import { relativeUrl } from "@/lib/env";
 import {
     createGammaAuthorizationCode,
+    createGammaClientApi,
     createSession,
     deleteState,
     readState,
@@ -57,16 +58,16 @@ export async function GET(req: NextRequest) {
 
     const userInfo = await authorizationCode.userInfo();
 
+    const clientAPI = createGammaClientApi();
+    const userGroups = await clientAPI.getGroupsFor(userInfo.sub);
+
     const profile: SessionProfile = {
         sub: userInfo.sub,
         gamma_id: userInfo.sub,
         nickname: userInfo.nickname,
-        groups: userInfo.groups,
+        groups: userGroups.map((group) => group.superGroup.name),
         picture: userAvatarUrl(userInfo.sub),
     };
-
-    console.log(profile);
-
 
     // Create a new session
     await createSession(profile);
