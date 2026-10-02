@@ -1,0 +1,27 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model beer {
+  url     String @id
+  name    String
+  image   String
+  brewery String
+  type    String
+  abv     Float
+  rating  Float
+}
+
+model category {
+  name     String   @id
+  keywords String[]
+}
