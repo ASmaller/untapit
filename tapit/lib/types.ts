@@ -1,3 +1,4 @@
+import { Beer } from "@prisma/client";
 import z from "zod";
 
 /** Properties stored in the session token. */
@@ -21,6 +22,7 @@ export type SessionProfile = Omit<SessionPayload, "exp">;
 
 export type BeerItem = {
     name: string,
+    beer_url: string,
     image_url: string | undefined,
     brewery_name: string,
     style: string,
@@ -39,4 +41,9 @@ export type ReviewItem = {
     venue: string,
     date: string,
     photo?: string
+}
+
+export type GroupedBeer = {
+    category: string,
+    beers: Beer[]
 }

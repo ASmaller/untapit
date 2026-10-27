@@ -9,7 +9,7 @@ type Props = {
     rating: number;
 };
 
-export function Beer({ name, image_url, brewery, type, abv, rating }: Props) {
+export function BeerCard({ name, image_url, brewery, type, abv, rating }: Props) {
     return (
         <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
             <img

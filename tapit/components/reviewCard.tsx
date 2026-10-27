@@ -11,7 +11,7 @@ type Props = {
     photo?: string
 }
 
-export function Review({ avatar_name, avatar_url, beer_name, beer_brewery, beer_url, rating, venue, date, photo }: Props) {
+export function ReviewCard({ avatar_name, avatar_url, beer_name, beer_brewery, beer_url, rating, venue, date, photo }: Props) {
 
     return (
         <article className="flex min-w-90 h-48 flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm ring-1 ring-slate-100 sm:p-5 md:flex-row md:items-start md:gap-5 md:p-6">

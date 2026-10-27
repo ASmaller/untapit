@@ -11,17 +11,39 @@ datasource db {
   provider = "postgresql"
 }
 
-model beer {
-  url     String @id
-  name    String
-  image   String
-  brewery String
-  type    String
-  abv     Float
-  rating  Float
+model Beer {
+  url           String         @id
+  name          String
+  image         String
+  brewery       String
+  type          String
+  abv           Float
+  rating        Float
+  beersInGroups BeersInGroup[]
 }
 
-model category {
-  name     String   @id
-  keywords String[]
+model Category {
+  name            String
+  keywords        String[]
+  filterPriority  Int
+  displayPriority Int
+  group           Group    @relation(fields: [groupName], references: [name])
+  groupName       String
+
+  @@id([name, groupName])
+}
+
+model Group {
+  name       String         @id
+  beers      BeersInGroup[]
+  categories Category[]
+}
+
+model BeersInGroup {
+  group     Group  @relation(fields: [groupName], references: [name])
+  groupName String
+  beer      Beer   @relation(fields: [beerUrl], references: [url])
+  beerUrl   String
+
+  @@id([groupName, beerUrl])
 }

@@ -1,33 +1,13 @@
 'use server'
 
+import { ReviewItem } from '@/lib/types';
+import { Beer } from '@prisma/client';
 import * as cheerio from 'cheerio';
 
-type Review = {
-    avatar_name: string,
-    avatar_url: string,
-    beer_name: string,
-    beer_brewery: string,
-    beer_url: string,
-    rating: number,
-    venue: string,
-    date: string,
-    photo?: string
-}
-
-type Beer = {
-    name: string,
-    image_url: string,
-    brewery_name: string,
-    style: string,
-    abv: string,
-    rating: number,
-    nr_of_reviews: number
-}
-
-export async function scrapeReview(): Promise<Review[]> {
+export async function scrapeReview(): Promise<ReviewItem[]> {
     const $ = await cheerio.fromURL('https://untappd.com/v/hubben-2-1/1197894');
     const mainStream = $('#main-stream');
-    const results: Review[] = [];
+    const results: ReviewItem[] = [];
 
     mainStream.find('.item').each((_, el) => {
         const avatar = $(el).find('.avatar-holder').find('a');
@@ -65,38 +45,29 @@ export async function scrapeReview(): Promise<Review[]> {
     return results;
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function scrapeBeers(beer_urls: string[]): Promise<Beer[]> {
-    const results: Beer[] = [];
+export async function scrapeBeer(url: string) {
+    const $ = await cheerio.fromURL(url);
+    const content = $('.content');
 
-    for (const [index, url] of beer_urls.entries()) {
-        const $ = await cheerio.fromURL(url);
-        const content = $('.content');
+    const image = content.find('.image-big').find('img').attr('src') ?? '';
+    const name = content.find('.basic').find('.name').find('h1').text().trim();
+    const brewery = content.find('.basic').find('.name').find('a').text().trim();
+    const type = content.find('.basic').find('.name').find('.style').text().trim();
+    const abv = parseFloat(content.find('.details').find('.abv').text().replaceAll('\t', '').trim());
+    const rawRating = content.find('.details').find('.num').text();
+    const rating = Number(rawRating.replaceAll('\t', '').replace(/[()]/g, '')) || 0;
+    // const nr_of_reviews = Number(content.find('.details').find('.raters').text().replaceAll('\t', '').replace(' Ratings', '').trim()) || 0;
+    // currently unused
+    const result: Beer = {
+        url,
+        name,
+        image,
+        brewery,
+        type,
+        abv,
+        rating,
+    };
 
-        const image_url = content.find('.image-big').find('img').attr('src') ?? '';
-        const name = content.find('.basic').find('.name').find('h1').text().trim();
-        const brewery_name = content.find('.basic').find('.name').find('a').text().trim();
-        const style = content.find('.basic').find('.name').find('.style').text().trim();
-        const abv = content.find('.details').find('.abv').text().replaceAll('\t', '').trim();
-        const rawRating = content.find('.details').find('.num').text();
-        const rating = Number(rawRating.replaceAll('\t', '').replace(/[()]/g, '')) || 0;
-        const nr_of_reviews = Number(content.find('.details').find('.raters').text().replaceAll('\t', '').replace(' Ratings', '').trim()) || 0;
-
-        results.push({
-            name,
-            image_url,
-            brewery_name,
-            style,
-            abv,
-            rating,
-            nr_of_reviews,
-        });
-
-        if (index < beer_urls.length - 1) {
-            await wait(1500);
-        }
-    }
-
-    return results;
+    return result;
 }

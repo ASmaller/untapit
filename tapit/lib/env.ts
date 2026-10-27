@@ -11,6 +11,7 @@ export const env = createEnv({
         GAMMA_API_KEY_SECRET: z.string(),
         GAMMA_REDIRECT_URI: z.url({ protocol: /^https?$/ }).optional(),
         BASE_URL: z.url({ normalize: true, protocol: /^https?$/ }),
+        DATABASE_URL: z.string(),
     },
     emptyStringAsUndefined: true,
     // Infer runtime variable values from names
