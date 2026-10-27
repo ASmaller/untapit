@@ -96,7 +96,7 @@ async function deleteBeer(beerUrl: string) {
     });
 }
 
-async function deleteBeersInGroup(groupName: string) {
+export async function deleteBeersInGroup(groupName: string) {
     const beersInGroup = await prisma.beersInGroup.findMany({
         where: {
             groupName,

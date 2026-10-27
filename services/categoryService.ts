@@ -19,7 +19,7 @@ export async function getCategoriesByGroup(groupName: string) {
             ]
         });
         return categories;
-    } catch (error) {
+    } catch (e) {
         console.log("No categories found for", groupName);
     }
 }
@@ -47,6 +47,14 @@ export async function updateCategory(name: string, groupName: string, categoryDa
 export async function deleteCategory(name: string, groupName: string) {
     const category = await prisma.category.delete({
         where: { name_groupName: { name, groupName } }
+    });
+    return category;
+}
+
+
+export async function deleteCategoriesInGroup(groupName: string) {
+    const category = await prisma.category.deleteMany({
+        where: { groupName }
     });
     return category;
 }

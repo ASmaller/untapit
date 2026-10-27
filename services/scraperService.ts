@@ -1,11 +1,12 @@
 'use server'
 
+import { env } from "@/lib/env";
 import { ReviewItem } from '@/lib/types';
 import { Beer } from '@prisma/client';
 import * as cheerio from 'cheerio';
 
 export async function scrapeReview(): Promise<ReviewItem[]> {
-    const $ = await cheerio.fromURL('https://untappd.com/v/hubben-2-1/1197894');
+    const $ = await cheerio.fromURL(env.VENUE);
     const mainStream = $('#main-stream');
     const results: ReviewItem[] = [];
 
