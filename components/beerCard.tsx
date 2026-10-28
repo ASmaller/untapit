@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { Stars } from "./stars";
 
 type Props = {
     name: string;
+    url: string;
     image_url: string;
     brewery: string;
     type: string;
@@ -9,7 +11,7 @@ type Props = {
     rating: number;
 };
 
-export function BeerCard({ name, image_url, brewery, type, abv, rating }: Props) {
+export function BeerCard({ name, url, image_url, brewery, type, abv, rating }: Props) {
     return (
         <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
             <img
@@ -20,7 +22,7 @@ export function BeerCard({ name, image_url, brewery, type, abv, rating }: Props)
 
             <div className="min-w-0 flex-1 space-y-2">
                 <div className="space-y-1">
-                    <h3 className="text-2xl font-semibold leading-snug text-slate-900">{name}</h3>
+                    <Link href={url} className="text-2xl font-semibold leading-snug text-slate-900">{name}</Link>
                     <p className="truncate text-sm text-slate-600">{brewery}</p>
                 </div>
 

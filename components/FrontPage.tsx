@@ -223,6 +223,7 @@ export default function FrontPage(props: {
                     <BeerCard
                       key={`${group.category}-${index}`}
                       name={element.name}
+                      url={element.url}
                       image_url={element.image ?? ''}
                       brewery={element.brewery}
                       type={element.type}

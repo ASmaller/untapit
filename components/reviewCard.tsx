@@ -1,4 +1,5 @@
 import { Stars } from '@/components/stars'
+import Link from 'next/link';
 type Props = {
     avatar_name: string,
     avatar_url: string,
@@ -32,7 +33,7 @@ export function ReviewCard({ avatar_name, avatar_url, beer_name, beer_brewery, b
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1">
                         <p className="text-xl font-semibold text-slate-900 break-all">
-                            {avatar_name} tried <span className="text-indigo-600 break-normal">{beer_name}</span>
+                            <Link href={"https://untappd.com/user/" + avatar_name}>{avatar_name}</Link> tried <span className="text-indigo-600 break-normal">{beer_name}</span>
                         </p>
                         <p className="text-sm text-slate-600">
                             from <span className="font-medium text-slate-900">{beer_brewery}</span> at {venue}
