@@ -1,7 +1,7 @@
 import { verifySession } from "@/lib/session";
 import Link from "next/link";
 
-export default async function adminPage() {
+export default async function AdminPage() {
     const session = await verifySession()
 
     return (

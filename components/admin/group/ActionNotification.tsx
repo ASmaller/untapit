@@ -1,8 +1,8 @@
-type Props = {
+type ActionNotificationProps = {
     message: string | null;
 };
 
-export default function ActionNotification({ message }: Props) {
+export default function ActionNotification({ message }: ActionNotificationProps) {
     if (!message) return null;
 
     return (

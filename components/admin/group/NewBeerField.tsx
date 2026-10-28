@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { upsertBeer } from "@/services/beerService";
 
-type Props = {
+type NewBeerFieldProps = {
     group: string,
     onSaved: (message: string) => void | Promise<void>,
 };
 
-export default function NewBeerField({ group, onSaved }: Props) {
+export default function NewBeerField({ group, onSaved }: NewBeerFieldProps) {
     const [url, setUrl] = useState('');
 
     async function saveBeer(inputUrl: string) {

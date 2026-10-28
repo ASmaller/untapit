@@ -1,13 +1,17 @@
 'use client'
 
-import { deleteBeersInGroup, getBeersByGroup, updateGroupsBeer } from "@/services/beerService";
+import { deleteBeersInGroup, getBeersByGroup, updateBeersForGroup } from "@/services/beerService";
 import { Beer } from "@prisma/client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import NewBeerField from "@/components/admin/group/newBeerField";
-import BeerListItem from "@/components/admin/group/beerListItem";
-import ActionNotification from "@/components/admin/group/actionNotification";
+import NewBeerField from "@/components/admin/group/NewBeerField";
+import BeerListItem from "@/components/admin/group/BeerListItem";
+import ActionNotification from "@/components/admin/group/ActionNotification";
 
-export default function BeerList(props: { group: string }) {
+type BeerListProps = {
+    group: string;
+};
+
+export default function BeerList(props: BeerListProps) {
     const { group } = props;
     const [beers, setBeers] = useState<Beer[]>([]);
     const [notification, setNotification] = useState<string | null>(null);
@@ -35,7 +39,7 @@ export default function BeerList(props: { group: string }) {
     }
 
     async function updateBeers() {
-        await updateGroupsBeer(group);
+        await updateBeersForGroup(group);
         await handleSaved("Beers updated");
     }
 

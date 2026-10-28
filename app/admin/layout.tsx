@@ -1,6 +1,6 @@
 import { verifySession } from "@/lib/session";
 
-export default async function adminLayout({ children }: { children: React.ReactNode }) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
     await verifySession();
 
     return children;

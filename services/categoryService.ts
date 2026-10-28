@@ -19,8 +19,8 @@ export async function getCategoriesByGroup(groupName: string) {
             ]
         });
         return categories;
-    } catch (e) {
-        console.log("No categories found for", groupName, e);
+    } catch (error) {
+        console.log("No categories found for", groupName, error);
     }
 }
 

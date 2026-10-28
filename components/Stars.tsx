@@ -1,14 +1,14 @@
 import Image from "next/image";
 
-type Props = {
+type StarsProps = {
     rating: number;
 };
 
-export function Stars({ rating }: Props) {
+export function Stars({ rating }: StarsProps) {
 
     const starCount = 5;
 
-    const getStarImage = (starIndex: number) => {
+    const getStarImageSource = (starIndex: number) => {
         const starFill = Math.max(0, Math.min(1, rating - starIndex));
         const roundedPercent = Math.round(starFill * 100 / 10) * 10;
         const percent = Math.max(0, Math.min(100, roundedPercent));
@@ -24,7 +24,7 @@ export function Stars({ rating }: Props) {
             {rating ? Array.from({ length: starCount }, (_, index) => (
                 <Image
                     key={index}
-                    src={getStarImage(index)}
+                    src={getStarImageSource(index)}
                     alt=""
                     className="h-5 w-5 object-contain"
                     width={5 * 4}

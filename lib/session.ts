@@ -34,18 +34,18 @@ const SESSION_COOKIE = "session";
 const STATE_COOKIE = "state";
 
 /** Time before a session expires in milliseconds. */
-const sessionExpireAfter = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
+const sessionExpirationMs = 7 * 24 * 60 * 60 * 1000;
 
 /** Time before a state expires in milliseconds. */
-const stateExpireAfter = 10 * 60 * 1000; // 10 minutes in milliseconds
+const stateExpirationMs = 10 * 60 * 1000;
 
 /**
  * Encrypt a session as a JWT.
  * @param payload The JWT payload and expiration timestamp.
  * @returns The signed JWT string.
  */
-export async function encrypt(payload: SessionPayload) {
-    return new SignJWT(payload)
+export async function encryptSession(sessionPayload: SessionPayload) {
+    return new SignJWT(sessionPayload)
         .setProtectedHeader({ alg: "HS256" })
         .setIssuedAt()
         .setExpirationTime(payload.exp)
@@ -57,7 +57,7 @@ export async function encrypt(payload: SessionPayload) {
  * @param session The JWT string.
  * @returns The decrypted session, or undefined if it is invalid.
  */
-export async function decrypt(
+export async function decryptSession(
     session: string | undefined = ""
 ): Promise<SessionPayload | undefined> {
     if (session == undefined) {
@@ -83,11 +83,11 @@ export async function decrypt(
  */
 export async function createSession(profile: SessionProfile): Promise<void> {
     // Calculate the session expiration
-    const expiresAt = new Date(Date.now() + sessionExpireAfter);
+    const expiresAt = new Date(Date.now() + sessionExpirationMs);
     const expiresAtSeconds = expiresAt.getTime() / 1000;
 
     // Create a new session
-    const session = await encrypt({
+    const session = await encryptSession({
         ...profile,
         exp: expiresAtSeconds,
     });
@@ -110,14 +110,14 @@ export async function createSession(profile: SessionProfile): Promise<void> {
 export async function updateSession() {
     // Get the current session
     const session = (await cookies()).get(SESSION_COOKIE)?.value;
-    const payload = await decrypt(session);
+    const payload = await decryptSession(session);
 
     if (!session || !payload) {
         return null;
     }
 
     // Calculate the new expiration
-    const expiresAt = new Date(Date.now() + sessionExpireAfter);
+    const expiresAt = new Date(Date.now() + sessionExpirationMs);
 
     // Create a new session with the new expiration time.
     const cookieStore = await cookies();
@@ -150,7 +150,7 @@ export async function deleteSession() {
 export const verifySession = cache(
     async (): Promise<SessionPayload | never> => {
         const cookie = (await cookies()).get(SESSION_COOKIE)?.value;
-        const session = await decrypt(cookie);
+        const session = await decryptSession(cookie);
 
         // Check if session does not exist or has expired
         const currentTimeSeconds = Date.now() / 1000;
@@ -171,7 +171,7 @@ export const verifySession = cache(
  */
 export async function isAdmin(): Promise<boolean> {
     const cookie = (await cookies()).get(SESSION_COOKIE)?.value;
-    const session = await decrypt(cookie);
+    const session = await decryptSession(cookie);
 
     // Check if session does not exist or has expired
     const currentTimeSeconds = Date.now() / 1000;
@@ -203,7 +203,7 @@ export async function isAdmin(): Promise<boolean> {
  */
 export const getSession = cache(async (): Promise<SessionPayload | null> => {
     const cookie = (await cookies()).get(SESSION_COOKIE)?.value;
-    const session = await decrypt(cookie);
+    const session = await decryptSession(cookie);
 
     // Check if session does not exist or has expired
     const currentTimeSeconds = Date.now() / 1000;
@@ -218,7 +218,7 @@ export async function generateAndStoreRandomState(): Promise<string> {
     const randomState = crypto.getRandomValues(new Uint8Array(32));
     const encodedState = Buffer.from(randomState).toString("base64url");
 
-    const expiresAt = new Date(Date.now() + stateExpireAfter);
+    const expiresAt = new Date(Date.now() + stateExpirationMs);
 
     // Store the state in a cookie
     const cookieStore = await cookies();

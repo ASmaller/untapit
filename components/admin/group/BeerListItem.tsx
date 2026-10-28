@@ -1,18 +1,18 @@
 'use client';
 
 import { type FormEvent } from "react";
-import { Stars } from "@/components/stars";
+import { Stars } from "@/components/Stars";
 import { upsertBeer, removeBeerFromGroup } from "@/services/beerService";
 import { Beer } from "@prisma/client";
 import Image from "next/image";
 
-type Props = {
+type BeerListItemProps = {
     beer: Beer;
     group: string;
     onSaved: (message: string) => void | Promise<void>;
 };
 
-export default function BeerListItem({ beer, group, onSaved }: Props) {
+export default function BeerListItem({ beer, group, onSaved }: BeerListItemProps) {
     async function saveBeer() {
         await upsertBeer(beer.url, group);
         await onSaved("Beer updated");

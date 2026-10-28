@@ -1,6 +1,6 @@
 'use server'
-import BeerList from '@/components/admin/group/beerList';
-import CategoryList from '@/components/admin/group/categoryList';
+import BeerList from '@/components/admin/group/BeerList';
+import CategoryList from '@/components/admin/group/CategoryList';
 import { verifySession } from '@/lib/session';
 import { redirect } from 'next/dist/client/components/navigation';
 import Link from 'next/link';

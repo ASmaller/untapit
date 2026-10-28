@@ -3,11 +3,15 @@
 import { deleteCategoriesInGroup, getCategoriesByGroup } from "@/services/categoryService";
 import { Category } from "@prisma/client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import NewCategoryField from "./newCategoryField";
-import CategoryListItem from "./categoryListItem";
-import ActionNotification from "./actionNotification";
+import NewCategoryField from "./NewCategoryField";
+import CategoryListItem from "./CategoryListItem";
+import ActionNotification from "./ActionNotification";
 
-export default function CategoryList(props: { group: string }) {
+type CategoryListProps = {
+    group: string;
+};
+
+export default function CategoryList(props: CategoryListProps) {
     const { group } = props;
     const [categories, setCategories] = useState<Category[]>([]);
     const [notification, setNotification] = useState<string | null>(null);

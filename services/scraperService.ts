@@ -1,14 +1,14 @@
 'use server'
 
 import { env } from "@/lib/env";
-import { ReviewItem } from '@/lib/types';
+import { Review } from '@/lib/types';
 import { Beer } from '@prisma/client';
 import * as cheerio from 'cheerio';
 
-export async function scrapeReview(): Promise<ReviewItem[]> {
+export async function scrapeReviews(): Promise<Review[]> {
     const $ = await cheerio.fromURL(env.VENUE);
     const mainStream = $('#main-stream');
-    const results: ReviewItem[] = [];
+    const reviews: Review[] = [];
 
     mainStream.find('.item').each((_, el) => {
         const avatar = $(el).find('.avatar-holder').find('a');
@@ -16,26 +16,26 @@ export async function scrapeReview(): Promise<ReviewItem[]> {
         const textLinks = checkin.find('.text').find('a');
 
         const avatarHref = avatar.attr('href') ?? '';
-        const avatar_name = avatarHref.replace('/user/', '').trim();
-        const avatar_url = avatar.find('img').attr('src') ?? '';
-        const beer_name = textLinks.eq(1).text().trim();
-        const beer_brewery = textLinks.eq(2).text().trim();
-        const beer_url = checkin.find('.label').find('img').attr('src') ?? '';
+        const avatarName = avatarHref.replace('/user/', '').trim();
+        const avatarUrl = avatar.find('img').attr('src') ?? '';
+        const beerName = textLinks.eq(1).text().trim();
+        const beerBrewery = textLinks.eq(2).text().trim();
+        const beerUrl = checkin.find('.label').find('img').attr('src') ?? '';
         const rating = Number(checkin.find('.caps').attr('data-rating') ?? 0);
         const venue = textLinks.eq(3).text().trim();
         const date = checkin.find('.time').text().trim();
         const photo = checkin.find('.photo').find('img').first().attr('src') ?? undefined;
 
-        if (!avatar_name || !beer_name || !beer_brewery || !venue) {
+        if (!avatarName || !beerName || !beerBrewery || !venue) {
             return;
         }
 
-        results.push({
-            avatar_name,
-            avatar_url,
-            beer_name,
-            beer_brewery,
-            beer_url,
+        reviews.push({
+            avatarName,
+            avatarUrl,
+            beerName,
+            beerBrewery,
+            beerUrl,
             rating,
             venue,
             date,
@@ -43,12 +43,12 @@ export async function scrapeReview(): Promise<ReviewItem[]> {
         });
     });
 
-    return results;
+    return reviews;
 }
 
 
-export async function scrapeBeer(url: string) {
-    const $ = await cheerio.fromURL(url);
+export async function scrapeBeerDetails(beerUrl: string) {
+    const $ = await cheerio.fromURL(beerUrl);
     const content = $('.content');
 
     const image = content.find('.image-big').find('img').attr('src') ?? '';
@@ -58,10 +58,8 @@ export async function scrapeBeer(url: string) {
     const abv = parseFloat(content.find('.details').find('.abv').text().replaceAll('\t', '').trim());
     const rawRating = content.find('.details').find('.num').text();
     const rating = Number(rawRating.replaceAll('\t', '').replace(/[()]/g, '')) || 0;
-    // const nr_of_reviews = Number(content.find('.details').find('.raters').text().replaceAll('\t', '').replace(' Ratings', '').trim()) || 0;
-    // currently unused
-    const result: Beer = {
-        url,
+    const scrapedBeer: Beer = {
+        url: beerUrl,
         name,
         image,
         brewery,
@@ -70,5 +68,5 @@ export async function scrapeBeer(url: string) {
         rating,
     };
 
-    return result;
+    return scrapedBeer;
 }

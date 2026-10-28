@@ -3,12 +3,12 @@
 import { addCategory } from "@/services/categoryService";
 import { useState } from "react";
 
-type Props = {
+type NewCategoryFieldProps = {
     group: string,
     onSaved: (message: string) => void | Promise<void>,
 };
 
-export default function NewCategoryField({ group, onSaved }: Props) {
+export default function NewCategoryField({ group, onSaved }: NewCategoryFieldProps) {
     const [name, setName] = useState<string>("");
 
     async function saveCategory() {

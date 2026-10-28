@@ -1,21 +1,23 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { scrapeReview } from "@/services/scraperService";
-import { BeerCard } from "@/components/beerCard";
-import { ReviewCard } from "@/components/reviewCard";
-import { GroupedBeer, ReviewItem } from "@/lib/types";
+import { scrapeReviews } from "@/services/scraperService";
+import { BeerCard } from "@/components/BeerCard";
+import { ReviewCard } from "@/components/ReviewCard";
+import { GroupedBeer, Review } from "@/lib/types";
 import { Beer } from "@prisma/client";
 import { getBeersByGroup } from "@/services/beerService";
 import { getCategories } from "@/services/categoryService";
 
 const reviewDateThreshold = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000);
-export default function FrontPage(props: {
+type FrontPageProps = {
   group: string;
-}) {
+};
+
+export default function FrontPage(props: FrontPageProps) {
   const { group } = props;
   const [beers, setBeers] = useState<Beer[]>([]);
-  const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [groupedBeers, setGroupedBeers] = useState<GroupedBeer[]>([]);
   const beerListRef = useRef<HTMLDivElement | null>(null);
   const reviewListRef = useRef<HTMLDivElement | null>(null);
@@ -24,72 +26,72 @@ export default function FrontPage(props: {
   const beerPauseRef = useRef(false);
   const reviewPauseRef = useRef(false);
 
-  const categoriseBeers = useCallback((beers: Beer[]) => {
+  const categorizeBeers = useCallback((beers: Beer[]) => {
     getCategories(group).then((categories) => {
-      const categoryDisplayOrder = [...categories].sort((a, b) => a.displayPriority - b.displayPriority);
-      const categoryFilterOrder = [...categories].sort((a, b) => b.filterPriority - a.filterPriority);
-      const otherBeers: Beer[] = [];
-      const naBeers: Beer[] = [];
+      const categoriesByDisplayOrder = [...categories].sort((a, b) => a.displayPriority - b.displayPriority);
+      const categoriesByFilterOrder = [...categories].sort((a, b) => b.filterPriority - a.filterPriority);
+      const uncategorizedBeers: Beer[] = [];
+      const nonAlcoholicBeers: Beer[] = [];
 
-      const grouped = categoryDisplayOrder.map((category) => ({
+      const groupedBeers = categoriesByDisplayOrder.map((category) => ({
         category: category.name,
         beers: [] as Beer[],
       }));
 
       for (const beer of beers) {
         if (beer.abv < 0.5) {
-          naBeers.push(beer);
+          nonAlcoholicBeers.push(beer);
         } else {
-          const matchingCategory = categoryFilterOrder.find((category) =>
+          const matchingCategory = categoriesByFilterOrder.find((category) =>
             category.keywords.some((keyword) =>
               beer.type.toLowerCase().includes(keyword.toLowerCase())
             )
           );
 
           if (!matchingCategory) {
-            otherBeers.push(beer);
+            uncategorizedBeers.push(beer);
             continue;
           }
 
-          const matchingGroup = grouped.find((categoryGroup) => categoryGroup.category === matchingCategory.name);
-          matchingGroup?.beers.push(beer);
+          const matchingCategoryGroup = groupedBeers.find((categoryGroup) => categoryGroup.category === matchingCategory.name);
+          matchingCategoryGroup?.beers.push(beer);
         }
       }
 
-      if (otherBeers.length > 0) {
-        grouped.push({ category: "Other", beers: otherBeers });
+      if (uncategorizedBeers.length > 0) {
+        groupedBeers.push({ category: "Other", beers: uncategorizedBeers });
       }
-      if (naBeers.length > 0) {
-        grouped.push({ category: "Non-Alcoholic", beers: naBeers })
+      if (nonAlcoholicBeers.length > 0) {
+        groupedBeers.push({ category: "Non-Alcoholic", beers: nonAlcoholicBeers })
       }
 
-      setGroupedBeers(grouped.filter((group) => group.beers.length > 0));
+      setGroupedBeers(groupedBeers.filter((categoryGroup) => categoryGroup.beers.length > 0));
     })
   }, [group]);
 
   useEffect(() => {
     // Fetch the beers for a group
-    function getBeers() {
+    function loadGroupBeers() {
       if (group) {
-        getBeersByGroup(group).then((res) => {
-          setBeers(res);
-          categoriseBeers(res);
+        getBeersByGroup(group).then((groupBeers) => {
+          setBeers(groupBeers);
+          categorizeBeers(groupBeers);
         })
       }
     }
 
     // Scrape the reviews from untappd at an interval
-    function getReviews() {
-      scrapeReview().then((res) => {
-        setReviews(res);
+    function loadReviews() {
+      scrapeReviews().then((recentReviews) => {
+        setReviews(recentReviews);
       })
     }
 
-    getBeers();
-    const interval = setInterval(getReviews, 10000);
+    loadGroupBeers();
+    const reviewRefreshInterval = setInterval(loadReviews, 10000);
 
-    return () => clearInterval(interval);
-  }, [group, categoriseBeers]);
+    return () => clearInterval(reviewRefreshInterval);
+  }, [group, categorizeBeers]);
 
   useEffect(() => {
     const beerList = beerListRef.current;
@@ -224,7 +226,7 @@ export default function FrontPage(props: {
                       key={`${group.category}-${index}`}
                       name={element.name}
                       url={element.url}
-                      image_url={element.image ?? ''}
+                      imageUrl={element.image ?? ''}
                       brewery={element.brewery}
                       type={element.type}
                       abv={element.abv.toString()}
@@ -252,18 +254,18 @@ export default function FrontPage(props: {
             className="flex min-h-30 gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
             {visibleReviews.length > 0 ? (
-              visibleReviews.map((element: ReviewItem, index) => (
+              visibleReviews.map((review: Review, index) => (
                 <div key={index} className="flex-1">
                   <ReviewCard
-                    avatar_name={element.avatar_name}
-                    avatar_url={element.avatar_url}
-                    beer_name={element.beer_name}
-                    beer_brewery={element.beer_brewery}
-                    beer_url={element.beer_url}
-                    rating={element.rating}
-                    venue={element.venue}
-                    date={element.date}
-                    photo={element.photo}
+                    avatarName={review.avatarName}
+                    avatarUrl={review.avatarUrl}
+                    beerName={review.beerName}
+                    beerBrewery={review.beerBrewery}
+                    beerUrl={review.beerUrl}
+                    rating={review.rating}
+                    venue={review.venue}
+                    date={review.date}
+                    photo={review.photo}
                   />
                 </div>
               ))

@@ -2,43 +2,43 @@
 
 import { prisma } from '@/lib/prisma';
 import { Beer } from '@prisma/client';
-import { scrapeBeer } from './scraperService';
+import { scrapeBeerDetails } from './scraperService';
 
-export async function getBeers() {
-    const beer = await prisma.beer.findMany();
-    return beer;
+export async function getAllBeers() {
+    const beers = await prisma.beer.findMany();
+    return beers;
 }
 
-export async function getBeersByGroup(group: string) {
-    const result = await prisma.beersInGroup.findMany({
+export async function getBeersByGroup(groupName: string) {
+    const beerGroupEntries = await prisma.beersInGroup.findMany({
         where: {
-            groupName: group,
+            groupName,
         },
         include: {
             beer: true,
         },
     });
 
-    const beers = result.map((item) => item.beer);
+    const beers = beerGroupEntries.map((beerGroupEntry) => beerGroupEntry.beer);
     return beers;
 }
 
 export async function getBeerByUrl(beerUrl: string) {
-    const beer = await prisma.beer.findUnique({
+    const matchingBeer = await prisma.beer.findUnique({
         where: {
             url: beerUrl
         }
     });
-    return beer;
+    return matchingBeer;
 }
 
 export async function upsertBeer(
     beerUrl: string,
     groupName: string
 ): Promise<Beer> {
-    const beerData = await scrapeBeer(beerUrl);
+    const beerData = await scrapeBeerDetails(beerUrl);
 
-    const beer = await prisma.beer.upsert({
+    const savedBeer = await prisma.beer.upsert({
         where: {
             url: beerUrl,
         },
@@ -85,7 +85,7 @@ export async function upsertBeer(
             },
         },
     });
-    return beer;
+    return savedBeer;
 }
 
 export async function removeBeerFromGroup(beerUrl: string, groupName: string) {
@@ -97,11 +97,11 @@ export async function removeBeerFromGroup(beerUrl: string, groupName: string) {
     });
 
     if (await prisma.beersInGroup.count({ where: { beerUrl } }) === 0) {
-        await deleteBeer(beerUrl);
+        await deleteBeerByUrl(beerUrl);
     }
 }
 
-async function deleteBeer(beerUrl: string) {
+async function deleteBeerByUrl(beerUrl: string) {
     await prisma.beer.delete({
         where: {
             url: beerUrl,
@@ -121,14 +121,14 @@ export async function deleteBeersInGroup(groupName: string) {
     }
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-export async function updateGroupsBeer(group: string): Promise<boolean> {
+const delay = (durationMs: number) => new Promise((resolve) => setTimeout(resolve, durationMs));
+export async function updateBeersForGroup(groupName: string): Promise<boolean> {
 
-    const beers = await getBeersByGroup(group);
+    const beers = await getBeersByGroup(groupName);
 
     for (const beer of beers) {
-        await upsertBeer(beer.url, group);
-        await wait(1500);
+        await upsertBeer(beer.url, groupName);
+        await delay(1500);
     }
 
     return true;

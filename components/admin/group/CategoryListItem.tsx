@@ -4,7 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 import { deleteCategory, updateCategory } from "@/services/categoryService";
 import { Category } from "@prisma/client";
 
-type Props = {
+type CategoryListItemProps = {
     category: Category;
     group: string;
     onSaved: (message: string) => void | Promise<void>;
@@ -74,7 +74,7 @@ function CategoryField({
     );
 }
 
-export default function CategoryListItem({ category, group, onSaved }: Props) {
+export default function CategoryListItem({ category, group, onSaved }: CategoryListItemProps) {
     const [name, setName] = useState(category.name);
     const [displayPriority, setDisplayPriority] = useState(category.displayPriority);
     const [filterPriority, setFilterPriority] = useState(category.filterPriority);
