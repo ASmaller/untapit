@@ -5,7 +5,7 @@ import { useState } from "react";
 
 type Props = {
     group: string,
-    onSaved: () => void | Promise<void>,
+    onSaved: (message: string) => void | Promise<void>,
 };
 
 export default function NewCategoryField({ group, onSaved }: Props) {
@@ -13,7 +13,7 @@ export default function NewCategoryField({ group, onSaved }: Props) {
 
     async function saveCategory() {
         await addCategory(name.trim(), group);
-        await onSaved();
+        await onSaved("Category added");
         setName("");
     }
 

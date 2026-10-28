@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Stars } from "./stars";
+import Image from "next/image";
 
 type Props = {
     name: string;
@@ -14,9 +15,11 @@ type Props = {
 export function BeerCard({ name, url, image_url, brewery, type, abv, rating }: Props) {
     return (
         <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
-            <img
+            <Image
                 src={image_url}
                 alt={name}
+                width={35 * 4}
+                height={35 * 4}
                 className="h-35 w-35 rounded-xl border border-slate-200 object-cover"
             />
 

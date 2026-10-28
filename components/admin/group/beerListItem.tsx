@@ -1,55 +1,48 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from "react";
+import { type FormEvent } from "react";
 import { Stars } from "@/components/stars";
 import { upsertBeer, removeBeerFromGroup } from "@/services/beerService";
 import { Beer } from "@prisma/client";
+import Image from "next/image";
 
 type Props = {
     beer: Beer;
     group: string;
-    onSaved: () => void | Promise<void>;
+    onSaved: (message: string) => void | Promise<void>;
 };
 
 export default function BeerListItem({ beer, group, onSaved }: Props) {
-    const [url, setUrl] = useState(beer.url);
-
-    useEffect(() => {
-        setUrl(beer.url);
-    }, [beer.url]);
-
-    async function saveBeer(inputUrl: string) {
-        const trimmedUrl = inputUrl.trim();
-        if (!trimmedUrl) return;
-
-        await upsertBeer(trimmedUrl, group);
-        await onSaved();
-        setUrl('');
+    async function saveBeer() {
+        await upsertBeer(beer.url, group);
+        await onSaved("Beer updated");
     }
 
     async function removeBeer() {
         await removeBeerFromGroup(beer.url, group);
-        await onSaved();
+        await onSaved("Beer removed");
     }
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        await saveBeer(url);
+        await saveBeer();
     }
 
     const displayRating = Number.isFinite(beer.rating) ? beer.rating : 0;
 
     return (
         <article className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-3.5 text-slate-900 shadow-sm transition hover:border-amber-200 hover:shadow-md sm:p-4">
-            <img
+            <Image
                 src={beer.image || '/beer.png'}
                 alt={beer.name}
+                width={24 * 4}
+                height={24 * 4}
                 className="h-24 w-24 shrink-0 rounded-xl bg-slate-100 object-cover ring-1 ring-slate-200 sm:h-28 sm:w-28"
             />
 
             <div className="min-w-0 flex-1">
                 <form onSubmit={handleSubmit}>
-                    <a href={url} className="text-base font-bold leading-6 text-slate-950 decoration-amber-500 decoration-2 underline-offset-4 transition hover:text-amber-800 hover:underline">
+                    <a href={beer.url} className="text-base font-bold leading-6 text-slate-950 decoration-amber-500 decoration-2 underline-offset-4 transition hover:text-amber-800 hover:underline">
                         {beer.name}
                     </a>
                     <div className="mt-2 flex flex-wrap gap-1.5">

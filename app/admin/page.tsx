@@ -35,7 +35,7 @@ export default async function adminPage() {
                                         Manage group
                                     </span>
                                 </span>
-                                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-lg font-semibold text-amber-800 transition group-hover:bg-amber-500 group-hover:text-white">
+                                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 justify-center rounded-full bg-amber-100 text-lg font-semibold text-amber-800 transition group-hover:bg-amber-500 group-hover:text-white">
                                     →
                                 </span>
                             </Link>

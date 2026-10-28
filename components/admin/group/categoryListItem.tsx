@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { deleteCategory, updateCategory } from "@/services/categoryService";
 import { Category } from "@prisma/client";
 
 type Props = {
     category: Category;
     group: string;
-    onSaved: () => void | Promise<void>;
+    onSaved: (message: string) => void | Promise<void>;
 };
 
 function HelpTooltip({ text }: { text: string }) {
@@ -80,13 +80,6 @@ export default function CategoryListItem({ category, group, onSaved }: Props) {
     const [filterPriority, setFilterPriority] = useState(category.filterPriority);
     const [keywordsText, setKeywordsText] = useState((category.keywords ?? []).join(", "));
 
-    useEffect(() => {
-        setName(category.name);
-        setDisplayPriority(category.displayPriority);
-        setFilterPriority(category.filterPriority);
-        setKeywordsText((category.keywords ?? []).join(", "));
-    }, [category]);
-
     async function saveCategory() {
         const trimmedName = name.trim();
         const sanitizedKeywords = keywordsText
@@ -102,12 +95,12 @@ export default function CategoryListItem({ category, group, onSaved }: Props) {
             filterPriority,
             keywords: sanitizedKeywords,
         });
-        await onSaved();
+        await onSaved("Category updated");
     }
 
     async function removeCategory() {
         await deleteCategory(category.name, group);
-        await onSaved();
+        await onSaved("Category removed");
     }
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {

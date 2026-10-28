@@ -45,11 +45,19 @@ export async function upsertBeer(
         update: {
             ...beerData,
             beersInGroups: {
-                create: {
-                    group: {
-                        connectOrCreate: {
-                            where: { name: groupName },
-                            create: { name: groupName },
+                connectOrCreate: {
+                    where: {
+                        groupName_beerUrl: {
+                            groupName,
+                            beerUrl,
+                        },
+                    },
+                    create: {
+                        group: {
+                            connectOrCreate: {
+                                where: { name: groupName },
+                                create: { name: groupName },
+                            },
                         },
                     },
                 },
@@ -58,20 +66,25 @@ export async function upsertBeer(
         create: {
             ...beerData,
             beersInGroups: {
-                create: {
-                    group: {
-                        connectOrCreate: {
-                            where: { name: groupName },
-                            create: { name: groupName },
+                connectOrCreate: {
+                    where: {
+                        groupName_beerUrl: {
+                            groupName,
+                            beerUrl,
+                        },
+                    },
+                    create: {
+                        group: {
+                            connectOrCreate: {
+                                where: { name: groupName },
+                                create: { name: groupName },
+                            },
                         },
                     },
                 },
             },
         },
     });
-
-    console.log(`Beer ${beer.name} (${beer.url}) has been upserted.`);
-
     return beer;
 }
 
@@ -107,26 +120,16 @@ export async function deleteBeersInGroup(groupName: string) {
         await removeBeerFromGroup(beerInGroup.beerUrl, groupName);
     }
 }
-/*
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-export async function updateGroupsBeer(group: string) {
- 
-    const beers = await prisma.groupedBeers.findMany({
-        where: {
-            group
-        }
-    })
- 
+export async function updateGroupsBeer(group: string): Promise<boolean> {
+
+    const beers = await getBeersByGroup(group);
+
     for (const beer of beers) {
-        updateBeer(beer.url);
+        await upsertBeer(beer.url, group);
         await wait(1500);
     }
-    const data = await scrapeBeer(group);
-    const beer = await prisma.beer.update({
-        where: {
-            url: group
-        },
-        data
-    })
+
+    return true;
 }
-*/

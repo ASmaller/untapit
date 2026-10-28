@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { scrapeReview } from "@/services/scraperService";
 import { BeerCard } from "@/components/beerCard";
 import { ReviewCard } from "@/components/reviewCard";
@@ -24,7 +24,7 @@ export default function FrontPage(props: {
   const beerPauseRef = useRef(false);
   const reviewPauseRef = useRef(false);
 
-  function categoriseBeers(beers: Beer[]) {
+  const categoriseBeers = useCallback((beers: Beer[]) => {
     getCategories(group).then((categories) => {
       const categoryDisplayOrder = [...categories].sort((a, b) => a.displayPriority - b.displayPriority);
       const categoryFilterOrder = [...categories].sort((a, b) => b.filterPriority - a.filterPriority);
@@ -65,7 +65,7 @@ export default function FrontPage(props: {
 
       setGroupedBeers(grouped.filter((group) => group.beers.length > 0));
     })
-  }
+  }, [group]);
 
   useEffect(() => {
     // Fetch the beers for a group
@@ -89,7 +89,7 @@ export default function FrontPage(props: {
     const interval = setInterval(getReviews, 10000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [group, categoriseBeers]);
 
   useEffect(() => {
     const beerList = beerListRef.current;

@@ -5,7 +5,7 @@ import { upsertBeer } from "@/services/beerService";
 
 type Props = {
     group: string,
-    onSaved: () => void | Promise<void>,
+    onSaved: (message: string) => void | Promise<void>,
 };
 
 export default function NewBeerField({ group, onSaved }: Props) {
@@ -16,7 +16,7 @@ export default function NewBeerField({ group, onSaved }: Props) {
         if (!trimmedUrl) return;
 
         await upsertBeer(trimmedUrl, group);
-        await onSaved();
+        await onSaved("Beer added");
         setUrl('');
     }
 

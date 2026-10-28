@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 type Props = {
     rating: number;
 };
@@ -20,11 +22,13 @@ export function Stars({ rating }: Props) {
     return (
         <div className="flex items-center gap-1" aria-label={`Rated ${rating} out of 5 stars`}>
             {rating ? Array.from({ length: starCount }, (_, index) => (
-                <img
+                <Image
                     key={index}
                     src={getStarImage(index)}
                     alt=""
                     className="h-5 w-5 object-contain"
+                    width={5 * 4}
+                    height={5 * 4}
                 />
             )) : null}
 

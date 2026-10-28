@@ -1,4 +1,5 @@
 import { Stars } from '@/components/stars'
+import Image from 'next/image';
 import Link from 'next/link';
 type Props = {
     avatar_name: string,
@@ -12,20 +13,24 @@ type Props = {
     photo?: string
 }
 
-export function ReviewCard({ avatar_name, avatar_url, beer_name, beer_brewery, beer_url, rating, venue, date, photo }: Props) {
+export function ReviewCard({ avatar_name, avatar_url, beer_name, beer_brewery, beer_url, rating, venue, photo }: Props) {
 
     return (
         <article className="flex min-w-90 h-48 flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm ring-1 ring-slate-100 sm:p-5 md:flex-row md:items-start md:gap-5 md:p-6">
             <div className="flex shrink-0 items-center gap-3 md:flex-col md:items-start md:gap-3">
-                <img
+                <Image
                     src={avatar_url}
                     alt={avatar_name}
                     className="h-16 w-16 rounded-full border border-slate-200 object-cover shadow-sm"
+                    width={16 * 4}
+                    height={16 * 4}
                 />
-                <img
+                <Image
                     src={beer_url}
                     alt={beer_name}
                     className="h-16 w-16 rounded-2xl border border-slate-200 object-cover shadow-sm"
+                    width={16 * 4}
+                    height={16 * 4}
                 />
             </div>
 
@@ -47,8 +52,8 @@ export function ReviewCard({ avatar_name, avatar_url, beer_name, beer_brewery, b
 
             {
                 photo ? (
-                    <div className="w-54 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
-                        <img src={photo} alt="" className="h-full w-full object-cover" />
+                    <div className="h-full aspect-square overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                        <Image src={photo} alt="" className="h-full object-cover" width={64 * 4} height={64 * 4} />
                     </div>
                 ) : null
             }
