@@ -17,7 +17,8 @@ const nextConfig: NextConfig = {
         hostname: '**images.untp.beer',
       },
     ],
-  }
+  },
+  output: 'standalone'
 };
 
 export default nextConfig;
