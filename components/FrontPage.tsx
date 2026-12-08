@@ -9,13 +9,13 @@ import { Beer } from "@prisma/client";
 import { getBeersByGroup } from "@/services/beerService";
 import { getCategories } from "@/services/categoryService";
 
-const reviewDateThreshold = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000);
 type FrontPageProps = {
   group: string;
+  reviewDateThreshold: string | null;
 };
 
 export default function FrontPage(props: FrontPageProps) {
-  const { group } = props;
+  const { group, reviewDateThreshold } = props;
   const [beers, setBeers] = useState<Beer[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [groupedBeers, setGroupedBeers] = useState<GroupedBeer[]>([]);
@@ -138,9 +138,12 @@ export default function FrontPage(props: FrontPageProps) {
   }, [groupedBeers]);
 
   const visibleReviews = reviews.filter((review) => {
+    if (reviewDateThreshold === null) {
+      return true;
+    }
     const parsedDate = Date.parse(review.date);
     return Number.isFinite(parsedDate)
-      ? parsedDate >= reviewDateThreshold.getTime()
+      ? parsedDate >= Date.parse(`${reviewDateThreshold}T00:00:00.000Z`)
       : true;
   });
 

@@ -34,9 +34,10 @@ model Category {
 }
 
 model Group {
-  name       String         @id
-  beers      BeersInGroup[]
-  categories Category[]
+  name               String         @id
+  reviewDateThreshold DateTime?      @db.Date
+  beers              BeersInGroup[]
+  categories         Category[]
 }
 
 model BeersInGroup {
