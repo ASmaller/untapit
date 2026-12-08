@@ -25,7 +25,7 @@ export default async function Page(props: {
                 <header className="mb-8">
                     <Link className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-700"
                         href='/admin'>
-                        TapIT / Admin
+                        UntapIT / Admin
                     </Link>
                     <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
                         Manage {group}

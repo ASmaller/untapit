@@ -9,7 +9,7 @@ export default async function AdminPage() {
             <div className="mx-auto max-w-5xl">
                 <header className="mb-8">
                     <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-700">
-                        TapIT / Admin
+                        UntapIT / Admin
                     </p>
                     <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
                         Choose a group
